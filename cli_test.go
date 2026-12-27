@@ -85,6 +85,22 @@ func TestSavedFileIsPrivate(t *testing.T) {
 	}
 }
 
+func TestCompletionCommand(t *testing.T) {
+	b := newBox(t)
+	for _, shell := range []string{"bash", "zsh", "fish"} {
+		out, code := b.whynot(side{}, "completion", shell)
+		if code != 0 || out != completions[shell]+"\n" {
+			t.Errorf("completion %s: exit %d, output does not match the generated script", shell, code)
+		}
+	}
+	for _, args := range [][]string{{}, {"tcsh"}, {"bash", "zsh"}} {
+		out, code := b.whynot(side{}, append([]string{"completion"}, args...)...)
+		if code != 2 || !strings.Contains(out, "bash|zsh|fish") {
+			t.Errorf("completion %v: exit %d, output %q", args, code, out)
+		}
+	}
+}
+
 func TestCompletionsParse(t *testing.T) {
 	for _, sh := range []string{"bash", "zsh", "fish"} {
 		path, err := exec.LookPath(sh)
